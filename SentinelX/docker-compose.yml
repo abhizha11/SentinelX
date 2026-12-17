@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sentinelx
+      POSTGRES_USER: sentinelx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinelx -d sentinelx"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  api:
+    build: ./backend
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://sentinelx:${POSTGRES_PASSWORD}@db:5432/sentinelx
+      CORS_ORIGINS: http://localhost:5173,http://localhost:8080
+      AGENT_ENROLLMENT_TOKEN: ${AGENT_ENROLLMENT_TOKEN:?Set AGENT_ENROLLMENT_TOKEN in .env}
+      SENTINELX_ADMIN_TOKEN: ${SENTINELX_ADMIN_TOKEN:?Set SENTINELX_ADMIN_TOKEN in .env}
+      SENTINELX_BOOTSTRAP_TOKEN: ${SENTINELX_BOOTSTRAP_TOKEN:?Set SENTINELX_BOOTSTRAP_TOKEN in .env}
+      WAZUH_API_URL: ${WAZUH_API_URL:-}
+      WAZUH_API_USER: ${WAZUH_API_USER:-}
+      WAZUH_API_PASSWORD: ${WAZUH_API_PASSWORD:-}
+      WAZUH_API_CA_BUNDLE: ${WAZUH_API_CA_BUNDLE:-}
+      SENTINELX_EVIDENCE_DIR: ${SENTINELX_EVIDENCE_DIR:-/data/compliance-evidence}
+    volumes:
+      - compliance-evidence:/data/compliance-evidence
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+  web:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  postgres-data:
+  compliance-evidence:

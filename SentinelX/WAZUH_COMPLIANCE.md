@@ -1,0 +1,3 @@
+﻿## Wazuh compliance alert evidence
+
+The Compliance page can capture a bounded Wazuh alert summary (default 100, maximum 500) for a selected internal control. Configure `WAZUH_API_URL`, `WAZUH_API_USER`, and `WAZUH_API_PASSWORD`; configure `WAZUH_API_CA_BUNDLE` when using a private CA. Remote connections require HTTPS. `WAZUH_ALERTS_PATH` may override the alert API path (default `security/alerts`). Captured alert data is pending evidence until an independent reviewer verifies it. Alerts are review leads and do not establish control compliance or non-compliance. If the integration cannot connect or query alerts, no evidence record is created.

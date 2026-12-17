@@ -1,0 +1,23 @@
+[Unit]
+Description=SentinelX Linux log collector
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=sentinelx
+Group=sentinelx
+Environment=HOME=/var/lib/sentinelx-agent
+WorkingDirectory=/opt/sentinelx-agent
+ExecStart=/usr/bin/python3 /opt/sentinelx-agent/sentinelx_linux.py --interval 5
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/sentinelx-agent
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
